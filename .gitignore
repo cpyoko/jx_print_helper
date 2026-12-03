@@ -1,0 +1,62 @@
+# ============================================================
+# .gitignore · 打印助手桌面版
+# 原则：源码、资源、脚本、spec 入库；
+#       密钥/业务数据/构建产物/本机杂项一律排除。
+# ============================================================
+
+# ---- 敏感配置与业务数据（含有 API Key / 真实库存，绝不能提交） ----
+config.json
+data/
+*.xlsx
+*.xls
+
+# ---- Python 虚拟环境与字节码 ----
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+
+# ---- PyInstaller 构建产物（print_helper.spec 是构建配置，保留入库） ----
+build/
+dist/
+
+# ---- 本地生成的排版/打印 PDF ----
+static/
+
+# ---- 测试与检查缓存 ----
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.ipynb_checkpoints/
+
+# ---- 系统杂项 ----
+.DS_Store
+.AppleDouble
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ---- IDE / 编辑器 ----
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ---- 日志与临时文件 ----
+*.log
+*.tmp
+*.bak
+
+# ---- 本机工具与代理笔记（团队无需同步） ----
+.workbuddy/
+.qoder/
+.claude/

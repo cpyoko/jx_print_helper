@@ -1,0 +1,50 @@
+# Windows 构建：在 GitHub 托管的 windows-latest 上打包 PyInstaller onedir 产物
+# 触发方式：
+#   1. Actions 页面手动 Run workflow（日常出包）
+#   2. 推送 v 开头的 tag（如 v1.0.0）→ 自动构建并附加到 Release
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write   # tag 触发时创建 Release 需要
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: PyInstaller 打包（onedir）
+        run: pyinstaller print_helper.spec --noconfirm --clean
+
+      - name: 压缩为 zip
+        shell: pwsh
+        run: Compress-Archive -Path dist/print_helper -DestinationPath dist/print_helper-windows.zip
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: print_helper-windows
+          path: dist/print_helper-windows.zip
+          retention-days: 30
+
+      - name: 附加到 Release（tag 触发时）
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/print_helper-windows.zip
