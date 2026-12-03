@@ -40,7 +40,8 @@ PALETTE = {    'canvas': '#F4F1EA',
 
 # ---------- 字体解析 ----------
 # 设计稿字体：界面 Noto Sans SC / 数字与货号 Geist Mono；
-# 本机缺字体时按顺序回退（中文 PingFang SC → Microsoft YaHei；等宽 SF Mono → Menlo）。
+# 本机缺字体时按顺序回退（中文 PingFang SC → Microsoft YaHei；
+# 等宽 SF Mono → Menlo（macOS）/ Cascadia Mono → Consolas（Windows））。
 from PySide6.QtGui import QFontDatabase  # noqa: E402
 
 import ui.icons as icons  # noqa: E402  （QSpinBox 细线箭头 PNG 由 icons 生成）
@@ -61,8 +62,14 @@ def _first_installed(families, *names):
 
 
 def mono_font_family():
-    """QFont 用等宽字体族名（设计稿 Geist Mono，缺失时回退 Menlo）。"""
-    return _MONO_TOP or 'Menlo'
+    """QFont 用等宽字体族名：Geist Mono 缺失时 macOS 回退 Menlo、Windows 回退 Consolas。"""
+    if _MONO_TOP:
+        return _MONO_TOP
+    families = set(QFontDatabase.families())
+    for name in ('Menlo', 'Cascadia Mono', 'Consolas', 'Courier New'):
+        if name in families:
+            return name
+    return QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont).family()
 
 
 def init_fonts():
@@ -73,7 +80,8 @@ def init_fonts():
     _SANS_TOP = _first_installed(
         families, 'Noto Sans SC', 'Source Han Sans SC', 'Source Han Sans CN')
     _MONO_TOP = _first_installed(
-        families, 'Geist Mono', 'JetBrains Mono', 'SF Mono', 'Menlo')
+        families, 'Geist Mono', 'JetBrains Mono', 'SF Mono', 'Menlo',
+        'Cascadia Mono', 'Consolas')
     SANS = f'"{_SANS_TOP}", {_SANS_BASE}' if _SANS_TOP else _SANS_BASE
     MONO = f'"{_MONO_TOP}", {_MONO_BASE}' if _MONO_TOP else _MONO_BASE
     GLOBAL_QSS = _build_qss()

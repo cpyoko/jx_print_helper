@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 import ui.icons as icons
-from ui.styles import PALETTE
+from ui.styles import PALETTE, mono_font_family
 
 SEQ_COL = 0    # 序号列索引（不可编辑，仅展示）
 SKU_COL = 1    # 货号列索引（可编辑）
@@ -41,7 +41,7 @@ def mono_font():
     global _MONO_FONT
     if _MONO_FONT is None:
         _MONO_FONT = QFont()
-        _MONO_FONT.setFamily('Menlo')
+        _MONO_FONT.setFamily(mono_font_family())
         _MONO_FONT.setStyleHint(QFont.TypeWriter)
     return _MONO_FONT
 

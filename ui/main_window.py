@@ -4,6 +4,8 @@
 与 64px 顶栏（面包屑 / 设置）。服务状态只在侧栏底部展示一处，避免重复。
 页面逻辑与信号保持不变。
 """
+import sys
+
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -27,7 +29,8 @@ from ui.styles import PALETTE
 from ui.window_chrome import DragSurface
 
 NAV_ICONS = ('doc', 'grid', 'box')  # 与设计稿导航图标一致
-SIDEBAR_TOP_PAD = 44  # 顶部留出 macOS 红绿灯区域（隐藏式标题栏）
+# macOS 隐藏式标题栏，顶部留出红绿灯区域；Windows 保留原生标题栏，收窄留白
+SIDEBAR_TOP_PAD = 44 if sys.platform == 'darwin' else 14
 
 
 class PasswordDialog(QDialog):
