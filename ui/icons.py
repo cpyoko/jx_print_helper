@@ -228,3 +228,22 @@ class _Icon:
     @staticmethod
     def check(p: QPainter):
         p.drawPolyline([QPointF(5.5, 12.5), QPointF(10, 17), QPointF(18.5, 7.5)])
+
+    @staticmethod
+    def win_min(p: QPainter):
+        p.drawLine(QPointF(5, 12), QPointF(19, 12))
+
+    @staticmethod
+    def win_max(p: QPainter):
+        p.drawRect(QRectF(5.5, 5.5, 13, 13))
+
+    @staticmethod
+    def win_restore(p: QPainter):
+        # 还原：后板只露右上两条边 + 前板完整矩形
+        p.drawPolyline([QPointF(9.5, 4.5), QPointF(19.5, 4.5), QPointF(19.5, 14.5)])
+        p.drawRect(QRectF(4.5, 9.5, 10, 10))
+
+    @staticmethod
+    def win_close(p: QPainter):
+        p.drawLine(QPointF(5, 5), QPointF(19, 19))
+        p.drawLine(QPointF(19, 5), QPointF(5, 19))

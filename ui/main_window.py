@@ -6,7 +6,7 @@
 """
 import sys
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QEvent, QSize, Qt
 from PySide6.QtWidgets import (
     QButtonGroup,
     QDialog,
@@ -26,10 +26,12 @@ from ui.pages.layout_page import LayoutPage
 from ui.pages.parse_page import ParsePage
 from ui.settings_dialog import DEFAULT_SETTINGS_PASSWORD, SettingsDialog
 from ui.styles import PALETTE
-from ui.window_chrome import DragSurface
+from ui.widgets.window_controls import WindowControls
+from ui.window_chrome import DragSurface, handle_win_native_event
 
 NAV_ICONS = ('doc', 'grid', 'box')  # 与设计稿导航图标一致
-# macOS 隐藏式标题栏，顶部留出红绿灯区域；Windows 保留原生标题栏，收窄留白
+# macOS 隐藏式标题栏，顶部留出红绿灯区域；Windows 无边框窗口没有系统标题栏，
+# 用常规留白（窗口按钮自绘在顶栏右侧）
 SIDEBAR_TOP_PAD = 44 if sys.platform == 'darwin' else 14
 
 
@@ -88,6 +90,10 @@ class MainWindow(QMainWindow):
         self.context = context
         self.setWindowTitle('智能拣货')
         self.resize(1440, 900)
+        if sys.platform == 'win32':
+            # Windows 无边框：去掉白底系统标题栏，窗口按钮自绘在顶栏右侧
+            self.setWindowFlag(Qt.FramelessWindowHint, True)
+        self.window_controls = None
         self._build_ui()
         self._connect()
 
@@ -106,7 +112,8 @@ class MainWindow(QMainWindow):
         main_layout = QVBoxLayout(main)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
-        main_layout.addWidget(self._build_topbar())
+        self.topbar = self._build_topbar()
+        main_layout.addWidget(self.topbar)
 
         self.stack = QStackedWidget()
         self.parse_page = ParsePage(self.context)
@@ -216,6 +223,14 @@ class MainWindow(QMainWindow):
         self.settings_btn.setCursor(Qt.PointingHandCursor)
         self.settings_btn.clicked.connect(self.open_settings)
         layout.addWidget(self.settings_btn)
+
+        # Windows 无边框窗口：窗口按钮（最小化/最大化/关闭）贴在设置右侧
+        if sys.platform == 'win32':
+            self.window_controls = WindowControls()
+            self.window_controls.min_btn.clicked.connect(self.showMinimized)
+            self.window_controls.max_btn.clicked.connect(self._toggle_maximized)
+            self.window_controls.close_btn.clicked.connect(self.close)
+            layout.addWidget(self.window_controls)
         return topbar
 
     # ================= 路由 =================
@@ -252,6 +267,32 @@ class MainWindow(QMainWindow):
         for i, btn in enumerate(self.nav_buttons):
             color = PALETTE['accent'] if i == index else '#7A7266'
             btn.setIcon(icons.icon(NAV_ICONS[i], color))
+
+    # ================= 无边框窗口（Windows） =================
+    def _toggle_maximized(self):
+        if self.isMaximized():
+            self.showNormal()
+        else:
+            self.showMaximized()
+
+    def changeEvent(self, event):
+        if event.type() == QEvent.Type.WindowStateChange \
+                and self.window_controls is not None:
+            self.window_controls.set_maximized(self.isMaximized())
+        super().changeEvent(event)
+
+    def nativeEvent(self, eventType, message):
+        # 顶栏空白区交给系统当「标题栏」：拖动、双击最大化/还原、右键菜单
+        # 都由 Windows 原生处理；四边热区则交给系统做边缘缩放。
+        if sys.platform == 'win32' and eventType == b'windows_generic_MSG':
+            exclusions = [self.settings_btn]
+            if self.window_controls is not None:
+                exclusions.append(self.window_controls)
+            result = handle_win_native_event(
+                self, int(message), self.topbar, exclusions)
+            if result is not None:
+                return True, result
+        return super().nativeEvent(eventType, message)
 
     def open_settings(self):
         """打开设置前先过密码门。"""

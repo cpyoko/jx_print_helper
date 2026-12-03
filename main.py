@@ -7,7 +7,7 @@ from core.config import ConfigManager
 from ui import styles
 from ui.app_context import AppContext
 from ui.main_window import MainWindow
-from ui.window_chrome import apply_mac_hidden_titlebar
+from ui.window_chrome import apply_mac_hidden_titlebar, apply_windows_round_corners
 
 
 def main():
@@ -25,6 +25,7 @@ def main():
     window = MainWindow(context)
     window.show()
     apply_mac_hidden_titlebar(window)  # macOS 隐藏原生标题栏，保留红绿灯
+    apply_windows_round_corners(window)  # Windows 无边框窗口：Win11 下补 DWM 圆角
 
     sys.exit(app.exec())
 

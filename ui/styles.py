@@ -261,6 +261,30 @@ def _build_qss():
         background: #F7F4ED;
     }}
 
+    /* 无边框窗口的右上角窗口按钮：透明底 + 轻悬浮反馈 */
+    QPushButton#winMinBtn, QPushButton#winMaxBtn, QPushButton#winCloseBtn {{
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        padding: 0px;
+    }}
+
+    QPushButton#winMinBtn:hover, QPushButton#winMaxBtn:hover {{
+        background: #EFEAE0;
+    }}
+
+    QPushButton#winCloseBtn:hover {{
+        background: #F3DAD6;
+    }}
+
+    QPushButton#winMinBtn:pressed, QPushButton#winMaxBtn:pressed {{
+        background: #E5DDCB;
+    }}
+
+    QPushButton#winCloseBtn:pressed {{
+        background: #EBC9C3;
+    }}
+
     QPushButton#backBtn {{
         background: #FFFFFF;
         color: #4A443A;
