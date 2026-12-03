@@ -24,8 +24,13 @@ ARROW_SPECS = {
 
 
 def arrow_paths() -> dict:
-    """返回箭头 PNG 路径映射（纯路径计算，可在 QApplication 之前调用）。"""
-    return {name: os.path.join(_ARROW_DIR, name + '.png') for name in ARROW_SPECS}
+    """返回箭头 PNG 路径映射（纯路径计算，可在 QApplication 之前调用）。
+
+    注意：路径会嵌入 QSS 的 url()，必须使用正斜杠——Windows 反斜杠在 QSS
+    字符串中是转义符，会导致整张样式表解析失败、其后规则全部失效。
+    """
+    return {name: os.path.join(_ARROW_DIR, name + '.png').replace('\\', '/')
+            for name in ARROW_SPECS}
 
 
 def draw_arrows() -> None:
