@@ -72,6 +72,42 @@ def mono_font_family():
     return QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont).family()
 
 
+def build_palette():
+    """应用级暖色调色板。
+
+    QSS 只能约束被规则命中的控件；表头、斑马纹、视口底色、占位符、选中态等
+    原生绘制取的是 QPalette 角色色。统一换成暖纸白系，避免某些平台/样式下
+    QSS 未覆盖处露出系统灰（Windows 默认窗口色 #F0F0F0 等）。
+    """
+    from PySide6.QtGui import QColor, QPalette
+
+    p = QPalette()
+    roles = {
+        QPalette.Window: PALETTE['canvas'],
+        QPalette.WindowText: PALETTE['text'],
+        QPalette.Base: PALETTE['card'],
+        QPalette.AlternateBase: PALETTE['surface'],
+        QPalette.Text: PALETTE['text'],
+        QPalette.Button: PALETTE['card'],
+        QPalette.ButtonText: PALETTE['text'],
+        QPalette.ToolTipBase: PALETTE['card'],
+        QPalette.ToolTipText: PALETTE['text'],
+        QPalette.PlaceholderText: PALETTE['muted_light'],
+        QPalette.Highlight: PALETTE['accent_bg'],
+        QPalette.HighlightedText: PALETTE['text'],
+        QPalette.Link: PALETTE['accent'],
+        QPalette.BrightText: '#FFFFFF',
+        QPalette.Light: '#FFFFFF',
+        QPalette.Midlight: PALETTE['surface'],
+        QPalette.Mid: PALETTE['border'],
+        QPalette.Dark: PALETTE['border_strong'],
+        QPalette.Shadow: PALETTE['text_body'],
+    }
+    for role, color in roles.items():
+        p.setColor(role, QColor(color))
+    return p
+
+
 def init_fonts():
     """QApplication 创建后调用：绘制箭头资源、按已装字体调整字体栈并重建全局 QSS。"""
     global SANS, MONO, GLOBAL_QSS, _SANS_TOP, _MONO_TOP

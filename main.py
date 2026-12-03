@@ -16,6 +16,7 @@ def main():
     # （静态容器背景、滚动区透明、部分文字颜色会失效）。Fusion 对 QSS 全覆盖且跨
     # 平台表现一致，设计稿即在该样式下验收。
     app.setStyle(QStyleFactory.create('Fusion'))
+    app.setPalette(styles.build_palette())  # 暖纸白调色板：QSS 未覆盖的原生绘制不露系统灰
     styles.init_fonts()  # 按本机已装字体解析设计稿字体栈（Noto Sans SC / Geist Mono）
     app.setStyleSheet(styles.GLOBAL_QSS)
 
