@@ -1,7 +1,7 @@
 """应用入口。"""
 import sys
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QStyleFactory
 
 from core.config import ConfigManager
 from ui import styles
@@ -12,6 +12,10 @@ from ui.window_chrome import apply_mac_hidden_titlebar
 
 def main():
     app = QApplication(sys.argv)
+    # Qt 6.7 起 Windows 11 默认启用原生 windows11 样式，该样式对全局 QSS 支持不完整
+    # （静态容器背景、滚动区透明、部分文字颜色会失效）。Fusion 对 QSS 全覆盖且跨
+    # 平台表现一致，设计稿即在该样式下验收。
+    app.setStyle(QStyleFactory.create('Fusion'))
     styles.init_fonts()  # 按本机已装字体解析设计稿字体栈（Noto Sans SC / Geist Mono）
     app.setStyleSheet(styles.GLOBAL_QSS)
 

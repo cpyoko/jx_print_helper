@@ -234,6 +234,8 @@ class LayoutPage(QWidget):
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        # 视口不填充系统窗口色：Windows 默认 QPalette 窗口色是灰的，会露出 #F0F0F0 底
+        scroll.viewport().setAutoFillBackground(False)
         scroll.setWidget(content)
         outer.addWidget(scroll, 1)
 
